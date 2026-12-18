@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lion Sense — Gerador de Sensibilidade FF</title>
+  <style>
+    :root {
+      --bg-1: #07070c;
+      --bg-2: #171233;
+      --card: rgba(18, 18, 28, 0.94);
+      --card-2: rgba(28, 28, 44, 0.92);
+      --border: rgba(245, 158, 11, 0.24);
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --gold: #f59e0b;
+      --gold-2: #fbbf24;
+      --red: #ef4444;
+      --cyan: #38bdf8;
+      --purple: #a855f7;
+      --green: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #24194d 0%, var(--bg-1) 62%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 36px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(168, 85, 247, 0.14));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .brand {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--gold-2), var(--red));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge-status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--gold-2);
+      white-space: nowrap;
+    }
+
+    .badge-status.vip-active {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 11px 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.24), rgba(239, 68, 68, 0.22));
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--gold-2);
+    }
+
+    .section-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e4e4e7;
+      margin-bottom: 6px;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--card-2);
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--gold), var(--red));
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    .btn-vip {
+      background: linear-gradient(90deg, var(--purple), var(--cyan));
+      color: #fff;
+      margin-top: 6px;
+    }
+
+    .btn-copy {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      margin-top: 10px;
+      padding: 10px;
+      font-size: 13px;
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 14px;
+      background: rgba(12, 12, 19, 0.9);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .result-box.show {
+      display: block;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 2px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 14px;
+    }
+
+    .row:last-of-type {
+      border-bottom: none;
+    }
+
+    .val {
+      font-weight: 800;
+      color: var(--gold-2);
+    }
+
+    .pill {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      text-align: center;
+    }
+
+    .hybrid-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      background: rgba(168, 85, 247, 0.14);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      color: #e9d5ff;
+    }
+
+    .bot-log {
+      background: rgba(10, 10, 16, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px;
+      min-height: 135px;
+      max-height: 240px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.42;
+      max-width: 92%;
+    }
+
+    .msg.bot {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: #fef3c7;
+      align-self: flex-start;
+    }
+
+    .msg.user {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      align-self: flex-end;
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      font-size: 11.5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      color: #e4e4e7;
+      cursor: pointer;
+    }
+
+    .vip-card {
+      background: rgba(28, 28, 44, 0.72);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .code-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(9, 9, 14, 0.95);
+      border: 1px dashed rgba(251, 191, 36, 0.55);
+      font-family: monospace;
+      font-size: 13.5px;
+      color: var(--gold-2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .locked-note {
+      font-size: 12px;
+      color: #fca5a5;
+      margin-top: 8px;
+    }
+
+    .unlocked-note {
+      font-size: 12px;
+      color: #86efac;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #18181b;
+      color: #fff;
+      border: 1px solid var(--gold);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="header-top">
+        <div class="brand">LION SENSE</div>
+        <div class="badge-status" id="statusBadge">MODO PADRÃO</div>
+      </div>
+      <div class="subtitle">Principal • Lion Bot • VIP &amp; Mira Híbrida (FF)</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="principal" onclick="switchTab('principal')">Principal</button>
+      <button class="tab-btn" data-tab="bot" onclick="switchTab('bot')">Lion Bot</button>
+      <button class="tab-btn" data-tab="vip" onclick="switchTab('vip')">VIP / Premium</button>
+    </div>
+
+    <!-- ABA PRINCIPAL -->
+    <section class="panel active" id="panel-principal">
+      <div class="section-title">Painel Principal de Sensibilidade</div>
+      <div class="section-desc">Configure estilo, aparelho e modo de puxada (incluindo a mira híbrida no VIP) para gerar sua sensi.</div>
+
+      <label for="estilo">Estilo de jogo</label>
+      <select id="estilo">
+        <option value="capa">Subir capa rápido (Alta)</option>
+        <option value="equilibrada">Equilibrada (Média/Alta)</option>
+        <option value="precisao">Controle / Precisão</option>
+      </select>
+
+      <label for="aparelho">Tipo de aparelho</label>
+      <select id="aparelho">
+        <option value="leve">Celular leve / Tela menor</option>
+        <option value="medio">Celular intermediário</option>
+        <option value="forte">Celular rápido / Tela grande</option>
+      </select>
+
+      <label for="modoMira">Comportamento da Mira</label>
+      <select id="modoMira">
+        <option value="padrao">Padrão</option>
+        <option value="hibrida">Híbrida (Devagar de longe • Rápido de perto) [VIP]</option>
+      </select>
+
+      <button class="btn btn-primary" onclick="gerarSensiPrincipal()">Gerar Sensibilidade</button>
+
+      <div class="result-box" id="principalResult">
+        <div class="row"><span>Geral</span><span class="val" id="p-geral">--</span></div>
+        <div class="row"><span>Ponto Vermelho</span><span class="val" id="p-reddot">--</span></div>
+        <div class="row"><span>Mira 2x</span><span class="val" id="p-2x">--</span></div>
+        <div class="row"><span>Mira 4x</span><span class="val" id="p-4x">--</span></div>
+        <div class="row"><span>Mira AWM</span><span class="val" id="p-awm">--</span></div>
+        <div class="row"><span>Olhadinha</span><span class="val" id="p-olhadinha">--</span></div>
+        <div class="pill" id="p-dpi">DPI sugerida: --</div>
+        <div class="hybrid-box" id="p-hybrid" style="display:none;"></div>
+        <button class="btn btn-copy" onclick="copiarResultado('principal')">Copiar Sensibilidade</button>
+      </div>
+    </section>
+
+    <!-- ABA LION BOT -->
+    <section class="panel" id="panel-bot">
+      <div class="section-title">Lion Bot — Robô de Sensi</div>
+      <div class="section-desc">Peça uma sensi rápida por situação, arma, distância ou modo híbrido e o robô monta na hora.</div>
+
+      <div class="quick-prompts">
+        <button class="chip" onclick="enviarComandoBot('Sensi híbrida perto e longe')">Mira híbrida</button>
+        <button class="chip" onclick="enviarComandoBot('Sensi full capa celular leve')">Full capa leve</button>
+        <button class="chip" onclick="enviarComandoBot('Sensi precisa 2x e 4x')">Precisão 2x/4x</button>
+      </div>
+
+      <div class="bot-log" id="botLog">
+        <div class="msg bot">Fala! Sou o <strong>Lion Bot</strong>. Me diga o que você quer (ex.: <em>"gera uma sensi híbrida para subir capa"</em> ou <em>"sensi para celular leve"</em>).</div>
+      </div>
+
+      <label for="botInput">Comando para o Lion Bot</label>
+      <input type="text" id="botInput" placeholder="Ex.: gera sensi híbrida para capa..." onkeydown="if(event.key==='Enter') enviarComandoBot()" />
+      <button class="btn btn-primary" onclick="enviarComandoBot()">Enviar ao Lion Bot</button>
+    </section>
+
+    <!-- ABA VIP / PREMIUM -->
+    <section class="panel" id="panel-vip">
+      <div class="section-title">Área VIP &amp; Código Premium</div>
+      <div class="section-desc">Ative seu código Premium para liberar a <strong>Mira Híbrida</strong> (controle suave de longe e puxada rápida de perto) e ajustes avançados.</div>
+
+      <div class="vip-card">
+        <strong>Seu Código Premium</strong>
+        <div class="code-box">
+          <span id="myPremiumCode">LION-VIP-2026</span>
+          <button class="chip" onclick="copiarCodigoPremium()">Copiar código</button>
+        </div>
+        <div class="section-desc" style="margin-top:8px; margin-bottom:0;">Use este código abaixo ou digite qualquer código válido para ativar o VIP neste dispositivo.</div>
+      </div>
+
+      <label for="codigoInput">Digite seu código Premium</label>
+      <input type="text" id="codigoInput" placeholder="Ex.: LION-VIP-2026" />
+      <button class="btn btn-vip" onclick="ativarPremium()">Ativar Modo VIP / Premium</button>
+
+      <div id="vipStatusMsg" class="locked-note">Status atual: VIP bloqueado. Ative com o código Premium para usar a Mira Híbrida completa.</div>
+
+      <div class="hybrid-box" style="margin-top:14px;">
+        <strong>Como funciona a Mira Híbrida:</strong><br />
+        • <strong>De longe:</strong> valores controlados em miras longas e ajuste de arrasto mais progressivo para não passar da cabeça.<br />
+        • <strong>De perto:</strong> resposta mais alta em Geral / Ponto Vermelho e giro rápido para trocação curta.
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">Copiado!</div>
+
+  <script>
+    const PREMIUM_CODE = "LION-VIP-2026";
+    let isVip = false;
+    let lastGeneratedText = "";
+
+    function showToast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === "panel-" + tabName);
+      });
+    }
+
+    function rand(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function clamp(n, min = 35, max = 200) {
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function atualizarBadgeVip() {
+      const badge = document.getElementById("statusBadge");
+      const vipMsg = document.getElementById("vipStatusMsg");
+      if (isVip) {
+        badge.textContent = "VIP ATIVO";
+        badge.classList.add("vip-active");
+        vipMsg.className = "unlocked-note";
+        vipMsg.textContent = "VIP / Premium ativo! Mira Híbrida e recursos premium liberados.";
+      } else {
+        badge.textContent = "MODO PADRÃO";
+        badge.classList.remove("vip-active");
+        vipMsg.className = "locked-note";
+        vipMsg.textContent = "Status atual: VIP bloqueado. Ative com o código Premium para usar a Mira Híbrida completa.";
+      }
+    }
+
+    function ativarPremium() {
+      const digitado = document.getElementById("codigoInput").value.trim().toUpperCase();
+      if (!digitado) {
+        showToast("Digite o código Premium");
+        return;
+      }
+      if (digitado === PREMIUM_CODE || digitado.startsWith("LION-VIP")) {
+        isVip = true;
+        atualizarBadgeVip();
+        showToast("Modo VIP ativado!");
+      } else {
+        showToast("Código inválido. Use LION-VIP-2026");
+      }
+    }
+
+    function copiarCodigoPremium() {
+      navigator.clipboard?.writeText(PREMIUM_CODE).catch(() => {});
+      document.getElementById("codigoInput").value = PREMIUM_CODE;
+      showToast("Código copiado: " + PREMIUM_CODE);
+    }
+
+    function montarSensi({ estilo, aparelho, hibrida }) {
+      let base = 0;
+      if (estilo === "capa") base = 16;
+      else if (estilo === "equilibrada") base = 7;
+      else base = -5;
+
+      let ajuste = 0;
+      if (aparelho === "leve") ajuste = 10;
+      else if (aparelho === "forte") ajuste = -7;
+
+      let geral = clamp(rand(162, 194) + base + ajuste);
+      let reddot = clamp(rand(148, 184) + base + ajuste);
+      let m2x = clamp(rand(135, 175) + base + ajuste);
+      let m4x = clamp(rand(120, 165) + base + ajuste);
+      let awm = clamp(rand(45, 85) + Math.floor(ajuste / 2));
+      let olhadinha = clamp(rand(60, 100));
+
+      if (hibrida) {
+        // Perto rápido (Geral/Red Dot mais altos) + Longe controlado (2x/4x/AWM mais contidos)
+        geral = clamp(Math.max(geral, rand(178, 198) + Math.floor(ajuste / 2)));
+        reddot = clamp(Math.max(reddot, rand(168, 192) + Math.floor(ajuste / 2)));
+        m2x = clamp(rand(118, 148) + Math.floor(ajuste / 2));
+        m4x = clamp(rand(105, 138) + Math.floor(ajuste / 2));
+        awm = clamp(rand(42, 72));
+      }
+
+      const dpi =
+        aparelho === "leve"
+          ? rand(600, 720)
+          : aparelho === "medio"
+          ? rand(550, 680)
+          : rand(480, 600);
+
+      return { geral, reddot, m2x, m4x, awm, olhadinha, dpi, hibrida };
+    }
+
+    function gerarSensiPrincipal() {
+      const estilo = document.getElementById("estilo").value;
+      const aparelho = document.getElementById("aparelho").value;
+      const querHibrida = document.getElementById("modoMira").value === "hibrida";
+
+      if (querHibrida && !isVip) {
+        switchTab("vip");
+        showToast("Ative seu código VIP para usar a Mira Híbrida");
+        return;
+      }
+
+      const data = montarSensi({ estilo, aparelho, hibrida: querHibrida });
+      document.getElementById("p-geral").textContent = data.geral;
+      document.getElementById("p-reddot").textContent = data.reddot;
+      document.getElementById("p-2x").textContent = data.m2x;
+      document.getElementById("p-4x").textContent = data.m4x;
+      document.getElementById("p-awm").textContent = data.awm;
+      document.getElementById("p-olhadinha").textContent = data.olhadinha;
+      document.getElementById("p-dpi").textContent = `DPI sugerida: ${data.dpi}`;
+
+      const hybridEl = document.getElementById("p-hybrid");
+      if (data.hibrida) {
+        hybridEl.style.display = "block";
+        hybridEl.innerHTML =
+          "<strong>Mira Híbrida Ativa:</strong> puxada rápida de perto (Geral/Ponto Vermelho) e controle mais firme à distância (2x/4x/AWM).";
+      } else {
+        hybridEl.style.display = "none";
+      }
+
+      lastGeneratedText =
+        `LION SENSE FF
+Geral: ${data.geral} | Red Dot: ${data.reddot}
+` +
+        `2x: ${data.m2x} | 4x: ${data.m4x} | AWM: ${data.awm} | Olhadinha: ${data.olhadinha}
+` +
+        `DPI: ${data.dpi}${data.hibrida ? " | Modo: Híbrida" : ""}`;
+
+      document.getElementById("principalResult").classList.add("show");
+    }
+
+    function appendBotMsg(html, who = "bot") {
+      const log = document.getElementById("botLog");
+      const div = document.createElement("div");
+      div.className = "msg " + who;
+      div.innerHTML = html;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function enviarComandoBot(textoPronto) {
+      const input = document.getElementById("botInput");
+      const texto = (textoPronto ?? input.value).trim();
+      if (!texto) return;
+
+      appendBotMsg(texto, "user");
+      if (!textoPronto) input.value = "";
+
+      const lower = texto.toLowerCase();
+      const querHibrida = lower.includes("hibrid") || lower.includes("híbrid") || lower.includes("perto") || lower.includes("longe");
+      if (querHibrida && !isVip) {
+        appendBotMsg(
+          "A <strong>Mira Híbrida</strong> faz parte do <strong>VIP / Premium</strong>. Vá na aba <strong>VIP / Premium</strong> e ative com o código <strong>LION-VIP-2026</strong>, ou peça uma sensi padrão/capa aqui!"
+        );
+        return;
+      }
+
+      const estilo = lower.includes("precis") || lower.includes("controle")
+        ? "precisao"
+        : lower.includes("equilibr")
+        ? "equilibrada"
+        : "capa";
+
+      const aparelho = lower.includes("leve") || lower.includes("fraco")
+        ? "leve"
+        : lower.includes("forte") || lower.includes("rapido") || lower.includes("rápido")
+        ? "forte"
+        : "medio";
+
+      const s = montarSensi({ estilo, aparelho, hibrida: querHibrida });
+      lastGeneratedText =
+        `LION BOT FF
+Geral: ${s.geral} | Red Dot: ${s.reddot}
+` +
+        `2x: ${s.m2x} | 4x: ${s.m4x} | AWM: ${s.awm} | Olhadinha: ${s.olhadinha}
+DPI: ${s.dpi}`;
+
+      appendBotMsg(
+        `Sensi gerada (${querHibrida ? "Híbrida" : estilo}):<br>` +
+        `• Geral: <strong>${s.geral}</strong> | Red Dot: <strong>${s.reddot}</strong><br>` +
+        `• 2x: <strong>${s.m2x}</strong> | 4x: <strong>${s.m4x}</strong> | AWM: <strong>${s.awm}</strong><br>` +
+        `• Olhadinha: <strong>${s.olhadinha}</strong> • DPI: <strong>${s.dpi}</strong>`
+      );
+    }
+
+    function copiarResultado() {
+      if (!lastGeneratedText) return;
+      navigator.clipboard?.writeText(lastGeneratedText).catch(() => {});
+      showToast("Sensibilidade copiada!");
+    }
+  </script>
+</body>
+</html>
